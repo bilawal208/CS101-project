@@ -5,32 +5,32 @@ using namespace std;
 int winCounter=0;  // counts how many hits player made
 int enemyCounter=0;// counts how many hits enemy made
 // function prototypes for ship placement and other game functions
-void shipname(char (&grid)[10][10],int shiptype,int sORc);
+void shipname(char (&grid)[10][10],int shiptype,int sORc);//carries out all the ship related tasks(takes column,row,orientation input etc)
 void gridframe(char (&grid)[10][10]);
 void gridframe1(char (&grid1)[10][10]);
-void printHorizontal(char (&grid)[10][10], int shiptype, int rowco, int columnco,int sORc,int j = 0);
-void printVertical(char (&grid)[10][10],int shiptype,int rowco,int columnco,int sORc,int j = 0);
-void enemyRecord(char (&grid)[10][10], int *rowAtta1,int *columnAtta1);
+void printHorizontal(char (&grid)[10][10], int shiptype, int rowco, int columnco,int sORc,int j = 0);//prints the ship horizontally duh!,but recursively hehe)
+void printVertical(char (&grid)[10][10],int shiptype,int rowco,int columnco,int sORc,int j = 0);//same as upper comment but prints vertically.
+void enemyRecord(char (&grid)[10][10], int *rowAtta1,int *columnAtta1);//pretty self explanatory tbh.
 void yourAttack(char (&grid2)[10][10], int *rowAtta2,int *columnAtta2);
 int main(){
 	char grid1[10][10];
 	char grid[10][10];
 	int shipType=2;
 	int sORc =0;
-	char E_r;
-	int E_c;
-	int E_a;
-	char Y_r;
+	char E_r;//coordinate of row as an alphabet
+	int E_c;//column variable
+	int E_a;//coorsinate of row but as number
+	char Y_r;//for the players ship here "Y" stands for yours.
 	int Y_c;
 	int Y_a;
-	char yorn=0;
+	char yorn=0;    //yes or no variable
 	ofstream file1;
-	ofstream file2;
+	ofstream file2;   //file1 and file 2 are file variables
 	
 	do{
 	
 	ofstream file1("Enemy_stat.txt", ios::out| ios::trunc);
-    
+    																//reset the file or trunc the file at the start of each new game
 		file1.close();
 	ofstream file2("Player_stat.txt",ios::out|ios::trunc);
         
@@ -39,8 +39,8 @@ int main(){
 	//============this section prints the water==================
 	for(int row=0;row<10;row++){
 	     for(int col=0;col<10;col++){
-	grid[row][col]='~';
-	
+	grid[row][col]='~';                    //declares the whole array as ~ or waves or water....whatever
+	          
 	}
 }    
     for(int row=0;row<10;row++){
@@ -64,7 +64,7 @@ int main(){
 		    
 		    
 			
-			for(;sORc<2;sORc++){
+			for(;sORc<2;sORc++){    //here sORc is used as two ships had the same length so this varible indicates which to print first
 		    	if(sORc==0){
 		    	cout<<"\nPlease place [SUBMARINE] :: length = 3 :\n";
 		    		
@@ -103,7 +103,7 @@ int main(){
 	cout<<"\n========ENEMY STRIKE INCOMING! SPECIFY THEIR ATTACK CO-ORDINATES========\n";
 	cout<<"Enter the COLUMN NO:\n";
 	
-	while(!(cin>>E_c) || E_c<0 || E_c>9){
+	while(!(cin>>E_c) || E_c<0 || E_c>9){    //this is input validation incase an alphabet or symbol is given as input
     	cin.clear();
     	cin.ignore(1000,'\n');
 		cout<<"Only numbers in the closed interval of [0,9] are allowed:\n";
@@ -166,7 +166,7 @@ int main(){
 	}
 }while(!validity2);
 	 file1.clear();
-	 file1.open("Enemy_stat.txt",ios::out | ios::app);
+	 file1.open("Enemy_stat.txt",ios::out | ios::app);   //saves the enemy moves in a file so one can keep check of others moves
 	 file1<<"Column No: "<<E_c<<" "<<"Row Alphabet: "<<E_r<<endl;
 	 file1.close();
 	 enemyRecord(grid, &E_a,&E_c);
@@ -248,12 +248,12 @@ int main(){
 	 yourAttack(grid1, &Y_a,&Y_c); 
 	 gridframe1(grid1);
 	
-	}while(winCounter!=17 && enemyCounter!=17);
+	}while(winCounter!=17 && enemyCounter!=17);  //so the total combined boxes occupied or length of the ships is 17 when the global variable enemy or player count reaches 17 the loop breaks.
 	
 	//later on a loop that asks do you want to play again yes or no.
 	cout<<"\n===Do you want to start next game enter Y for YES and N for NO===";
 	cin>>yorn;
-	while(yorn!='Y' && yorn!='N'){
+	while(yorn!='Y' && yorn!='N'){   //game continuing condition
 		cin>>yorn;
 	}
 }while(yorn=='Y');
@@ -408,9 +408,9 @@ void shipname(char (&grid)[10][10],int shiptype,int sORc){     //used by referen
     
  
     
-void gridframe(char (&grid)[10][10]){ //correcttttttttttttttttttttttt
+void gridframe(char (&grid)[10][10]){ //prints the ships grids
 cout<<" ";
-for(int gridNum=0;gridNum<=9;gridNum++){
+for(int gridNum=0;gridNum<=9;gridNum++){  //prints the upper part(the numbers)
 		if(gridNum==1){
 		cout<<" _"<<gridNum<<"_";
 	}else{
@@ -468,7 +468,7 @@ void printHorizontal(char (&grid)[10][10],int shiptype,int rowco,int columnco,in
 		return;
 	}
 	if(shiptype==2)
-	grid[rowco][columnco]='D';
+	grid[rowco][columnco]='D';    //uses ship type to give a specific alphabet to a ship
 	if(shiptype==3 && sORc==0)
 	grid[rowco][columnco]='S';
 	if(shiptype==3 && sORc==1)
@@ -478,7 +478,7 @@ void printHorizontal(char (&grid)[10][10],int shiptype,int rowco,int columnco,in
 	if(shiptype==5)
 	grid[rowco][columnco]='C';
 	
-	printHorizontal(grid,shiptype,rowco,columnco+1,sORc,j+1);
+	printHorizontal(grid,shiptype,rowco,columnco+1,sORc,j+1);  //prints the ship recursively
 	
 }
 void printVertical(char (&grid)[10][10],int shiptype,int rowco,int columnco,int sORc,int j){ //correcttttttttttttttttt
@@ -505,8 +505,8 @@ void enemyRecord(char (&grid)[10][10], int *rowAtta1,int *columnAtta1){ //correc
 	  	cout<<"\n=====ENEMY ATTACK MISSED=====\n";
 	  	grid[*rowAtta1][*columnAtta1]='*';
 	  }else if(grid[*rowAtta1][*columnAtta1]=='D' || grid[*rowAtta1][*columnAtta1]=='C'|| grid[*rowAtta1][*columnAtta1]=='U'|| grid[*rowAtta1][*columnAtta1]=='S'|| grid[*rowAtta1][*columnAtta1]=='B'){
-	  	cout<<"=====ENEMY STRIKE EFFECTIVE=====\n";
-	  	grid[*rowAtta1][*columnAtta1]='X';
+	  	cout<<"=====ENEMY STRIKE AFFECTIVE=====\n";   //checks for if the enemy hit the ship or not and replaces with "X" if a shi[p alphabet is hit
+	  	grid[*rowAtta1][*columnAtta1]='X';  
 	  	enemyCounter+=1;
 	  }else if(grid[*rowAtta1][*columnAtta1]=='X' || grid[*rowAtta1][*columnAtta1]=='*'){
 	  	cout<<"Cant't hit the same place again.Attack counter is not UPDATED.\n";
@@ -514,7 +514,7 @@ void enemyRecord(char (&grid)[10][10], int *rowAtta1,int *columnAtta1){ //correc
 	  	
 	  }
 }
-void yourAttack(char (&grid1)[10][10], int *rowAtta2,int *columnAtta2){ //correcttttttttttttttttt
+void yourAttack(char (&grid1)[10][10], int *rowAtta2,int *columnAtta2){    //uses pointer here
 	  cout<<"Did it HIT or mMISS ? 'H' for hit and 'M' for miss :\n";
 	  char yAtta;
 	  cin>>yAtta;
@@ -523,19 +523,19 @@ void yourAttack(char (&grid1)[10][10], int *rowAtta2,int *columnAtta2){ //correc
 		cin>>yAtta;
 		}
 	  
-	  if(yAtta == 'M'){
+	  if(yAtta == 'M'){    //uhhhhwe call it hard coding right.....uhhhh that irrelevant.
 	  	grid1[*rowAtta2][*columnAtta2]='*';
 	  }else if(yAtta == 'H'){
 	  	grid1[*rowAtta2][*columnAtta2]='X';
-	  	winCounter+=1;
+	  	winCounter+=1;  //win counter is updates if ship is hit
 	  }else if(grid1[*rowAtta2][*columnAtta2]=='X' || grid1[*rowAtta2][*columnAtta2]=='*'){
-	  	cout<<"Cant't hit the same place again.Attack counter is not UPDATED.\n";
+  	cout<<"Cant't hit the same place again.Attack counter is not UPDATED.\n";  //kindof an input validation tbh not a validation but we cant really hit the same twice so it doesnt update the hit counter 
 	  	cout<<"Your turn is lost and the board is not UPDATED! :\n";
 	  	
 	  }
 	
 }
-void gridframe1(char (&grid1)[10][10]){   //correcttttttttttt
+void gridframe1(char (&grid1)[10][10]){   //prints the players attacks on enemy tracker ship
 cout<<" ";
 for(int gridNum=0;gridNum<=9;gridNum++){
 		if(gridNum==1){
@@ -589,7 +589,7 @@ for(int gridNum=0;gridNum<=9;gridNum++){
 		cout<<endl;
 	}
 }
-
+//================================yepppppp thats ittttttttt=======================
 
 
 
