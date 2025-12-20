@@ -2,16 +2,16 @@
 #include <fstream>
 #include <string>
 using namespace std;
-// global variables
 int winCounter=0;  // counts how many hits player made
 int enemyCounter=0;// counts how many hits enemy made
 // function prototypes for ship placement and other game functions
 void shipname(char (&grid)[10][10],int shiptype,int sORc);
-void gridframe(char (&grid)[10][10]);   //enemy display grid.
-void gridframe1(char (&grid1)[10][10]);  //player display grid.
-void printHorizontal(char (&grid)[10][10], int shiptype, int rowco, int columnco,int sORc,int j = 0);   //function for printing ships horizontally after receiving grid orientation.
-void printVertical(char (&grid)[10][10],int shiptype,int rowco,int columnco,int sORc,int j = 0); 		 //function for printing ships vertically after receiving grid orientation.
-
+void gridframe(char (&grid)[10][10]);
+void gridframe1(char (&grid1)[10][10]);
+void printHorizontal(char (&grid)[10][10], int shiptype, int rowco, int columnco,int sORc,int j = 0);
+void printVertical(char (&grid)[10][10],int shiptype,int rowco,int columnco,int sORc,int j = 0);
+void enemyRecord(char (&grid)[10][10], int *rowAtta1,int *columnAtta1);
+void yourAttack(char (&grid2)[10][10], int *rowAtta2,int *columnAtta2);
 int main(){
 	char grid1[10][10];
 	char grid[10][10];
@@ -29,7 +29,7 @@ int main(){
 	
 	do{
 	
-	ofstream file1("Enemy_stat.txt", ios::out| ios::trunc);  //to clear the file at the start of each new game.
+	ofstream file1("Enemy_stat.txt", ios::out| ios::trunc);
     
 		file1.close();
 	ofstream file2("Player_stat.txt",ios::out|ios::trunc);
@@ -51,7 +51,7 @@ int main(){
 }
 	gridframe(grid);
 	//=========this section places the ships==========
-	for(shipType=2;shipType<=5;shipType++){                  
+	for(shipType=2;shipType<=5;shipType++){                  //permanently declared to one for temporary time.
 		switch(shipType){
 			case 2:
 		    
@@ -61,6 +61,8 @@ int main(){
 			gridframe(grid);
 		    break;
 		    case 3:
+		    
+		    
 			
 			for(;sORc<2;sORc++){
 		    	if(sORc==0){
@@ -96,11 +98,12 @@ int main(){
 		}
 		
 	}
-    //=====================this section takes input for the attack co-ordinates====================
+	//=====================this section takes input for the attack co-ordinates====================
+	do{
 	cout<<"\n========ENEMY STRIKE INCOMING! SPECIFY THEIR ATTACK CO-ORDINATES========\n";
 	cout<<"Enter the COLUMN NO:\n";
 	
-	while(!(cin>>E_c) || E_c<0 || E_c>9){        //for input validity.
+	while(!(cin>>E_c) || E_c<0 || E_c>9){
     	cin.clear();
     	cin.ignore(1000,'\n');
 		cout<<"Only numbers in the closed interval of [0,9] are allowed:\n";
@@ -162,15 +165,100 @@ int main(){
     	
 	}
 }while(!validity2);
-	file1.clear();       //file handling to save enemy  stats.
+	 file1.clear();
 	 file1.open("Enemy_stat.txt",ios::out | ios::app);
 	 file1<<"Column No: "<<E_c<<" "<<"Row Alphabet: "<<E_r<<endl;
 	 file1.close();
 	 enemyRecord(grid, &E_a,&E_c);
 	 gridframe(grid);
 	 
+	 //====================now taking the input for the second grid the one where we record attacks
+	 
+	
+	bool validity1=false;
+	cout<<"\n========AWAITING YOUR ATTACK ORDER-ENTER CO_ORDINATES========\n";
+	cout<<"Please enter a COLUMN NO between [0 to 9]:\n";
+	
+	while(!(cin>>Y_c) || Y_c<0 || Y_c>9){
+    	cin.clear();
+    	cin.ignore(1000,'\n');
+		cout<<"Only numbers in the closed interval of [0,9] are allowed:\n";
+    	cout<<"Enter COLUMN NO again:\n";
+		
+	}
+	
+	do{
+	cout<<"Please enter the ROW ALPHABET between [A to J]:\n";
+    cin>>Y_r;                     //have to do some exception handling here 
+    switch(Y_r){                            //so the columnco input is restricted from 1-9!!!!
+    	    case 'A':
+	    		Y_a=0;
+	    		validity1=true;
+	    		
+	    		break;
+	    	case 'B':
+	    		Y_a=1;
+	    		validity1=true;
+	    		break;
+	    	case 'C':
+	    		Y_a=2;
+	    		validity1=true;
+	    		break;
+	    	case 'D':
+	    		Y_a=3;
+	    		validity1=true;
+	    		break;
+	    	case 'E':
+	    		Y_a=4;
+	    		validity1=true;
+	    		break;
+	    	case 'F':
+	    		Y_a=5;
+	    		validity1=true;
+	    		break;
+	    	case 'G':
+	    		Y_a=6;
+	    		validity1=true;
+	    		break;
+	    	case 'H':
+	    		Y_a=7;
+	    		validity1=true;
+	    		break;
+	    	case 'I':
+	    		Y_a=8;
+	    		validity1=true;
+	    		break;
+	    	case 'J':
+	    		Y_a=9;
+	    		validity1=true;
+	    		break;
+	    	default:
+	    		cout<<"ERROR!.ONLY CAPITAL ALPHABET INPUT FROM  A TO J ARE ALLOWED.\n";
+	    	    cout<<"ENTER THE ALPHABETS AS INSTRUCTED:\n";
+	    	    
+				break;
+	    	    
+    	
+	}
+}while(!validity1);
+	 file2.clear();
+	 file2.open("Player_stat.txt",ios::out | ios::app);
+	 file2<<"Column No: "<<Y_c<<" "<<"Row Alphabet: "<<Y_r<<endl;
+	 file2.close();
+	 yourAttack(grid1, &Y_a,&Y_c); 
+	 gridframe1(grid1);
+	
+	}while(winCounter!=17 && enemyCounter!=17);
+	
+	//later on a loop that asks do you want to play again yes or no.
+	cout<<"\n===Do you want to start next game enter Y for YES and N for NO===";
+	cin>>yorn;
+	while(yorn!='Y' && yorn!='N'){
+		cin>>yorn;
+	}
+}while(yorn=='Y');
 	return 0;
-}
+}//==================================================================================================
 void shipname(char (&grid)[10][10],int shiptype,int sORc){     //used by reference here.
     //===================this part deals with taking coordinate inputs===========================
    	char rowalpha;  //row co-ordinate
@@ -193,7 +281,134 @@ void shipname(char (&grid)[10][10],int shiptype,int sORc){     //used by referen
     	cout<<"Enter COLUMN NO again:\n";
 		
 	}
-void gridframe(char (&grid)[10][10]){     //function to display grid.
+	cout<<"Please enter the ROW ALPHABET between [A to J]:\n";
+    cin>>rowalpha;                     //have to do some exception handling here 
+    switch(rowalpha){                            //so the columnco input is restricted from 1-9!!!!
+    	    case 'A':
+	    		rowco=0;
+	    		
+	    		
+	    		break;
+	    	case 'B':
+	    		rowco=1;
+	    		
+	    		break;
+	    	case 'C':
+	    		rowco=2;
+	    		
+	    		break;
+	    	case 'D':
+	    		rowco=3;
+	    		
+	    		break;
+	    	case 'E':
+	    		rowco=4;
+	    		
+	    		break;
+	    	case 'F':
+	    		rowco=5;
+	    		
+	    		break;
+	    	case 'G':
+	    		rowco=6;
+	    		
+	    		break;
+	    	case 'H':
+	    		rowco=7;
+	    		
+	    		break;
+	    	case 'I':
+	    		rowco=8;
+	    		
+	    		break;
+	    	case 'J':
+	    		rowco=9;
+	    		
+	    		break;
+	    	default:
+	    		cout<<"ERROR!.ONLY CAPITAL ALPHABET INPUT FROM  A TO J ARE ALLOWED.\n";
+	    	    cout<<"ENTER THE ALPHABETS AS INSTRUCTED:\n";
+	    	    continue;
+				break;
+	    	    
+    	
+	}
+
+	//====================now for checking if the ships overlaps or making sure it doesnt print outta bounds
+	
+	
+	cout<<"Enter [ORIENTATION] 1 for HORIZONTAL and 0 for VERTICAL :"<<endl;
+    cin>>orientation;
+    while(orientation != 1 && orientation != 0 ){
+    	cout<<"Please enter either [1 or 0] .\n";
+    	cin>>orientation;
+	}
+	if(orientation==1){
+		if((columnco+shiptype>10)){
+			cout<<"The ship placed is out of the [BOUNDS!]\n";
+			cout<<"Enter the [CO-ORDINATES] again\n";
+	     continue; 
+	
+	}
+   }
+   
+		
+	
+	if(orientation==1){
+	for( int j =0;j<shiptype;j++){
+		if(grid[rowco][columnco+j]!='~'){
+			overlapcount+=1;
+		}
+	}
+   }
+	
+
+	    
+  
+	if(orientation==0){
+		
+		if((rowco+shiptype>10)){
+			cout<<"The ship placed is out of the [BOUNDS!]\n";
+			cout<<"Enter the [CO-ORDINATES] again\n";
+		continue;
+	}
+  }
+	if(orientation==0){
+	for(int i=0;i<shiptype;i++){
+		if(grid[rowco+i][columnco]!='~'){
+			overlapcount +=1;
+		}
+	}
+   }
+  
+	//checking if the ship is overlapping with anyother ship or not
+	if(overlapcount>0){
+	  cout<<"The ships are [OVERLAPPING!].\n";
+	  cout<<"You have to enter the [CO-ORDINATES] again.\n";
+	  continue;
+	}
+	correct=true;
+		
+	
+	
+ }while(!correct);  //turns true into false so the loops stops and false into true so the loop keeps running. 
+ 
+	
+    //program for printing out the actual board
+    if(orientation==1){
+    	printHorizontal(grid , shiptype, rowco, columnco,sORc);
+			
+		}
+	
+	if(orientation==0){
+    	printVertical(grid , shiptype, rowco, columnco,sORc);
+			
+		}
+	}
+    
+ 
+    
+void gridframe(char (&grid)[10][10]){ //correcttttttttttttttttttttttt
 cout<<" ";
 for(int gridNum=0;gridNum<=9;gridNum++){
 		if(gridNum==1){
@@ -203,8 +418,8 @@ for(int gridNum=0;gridNum<=9;gridNum++){
 	}
 	}
 	cout<<endl;
-	for(int row=0;row<10;row++){          //row alphabet printing mechanism.
-	    switch(row){                     //uses a switch.
+	for(int row=0;row<10;row++){
+	    switch(row){
 	    	case 0:
 	    		cout<<"A";
 	    		break;
@@ -235,8 +450,9 @@ for(int gridNum=0;gridNum<=9;gridNum++){
 	    	case 9:
 	    		cout<<"J";
 	    		break;
+	    		
 		}
-		for(int col=0;col<10;col++){    //prints the square boxes of the grid.
+		for(int col=0;col<10;col++){
 		    if(col==0){
 			cout<<"|_"<<  grid[row][col]  <<"_|";
 		}else{
@@ -246,7 +462,80 @@ for(int gridNum=0;gridNum<=9;gridNum++){
 		cout<<endl;
 	}
 }
-void gridframe1(char (&grid1)[10][10]){   //prints an empty grid for player to track his attacks.its funcationality is the same as grid one.
+void printHorizontal(char (&grid)[10][10],int shiptype,int rowco,int columnco,int sORc,int j){//correctttttttttttttttttt
+	
+	if(j==shiptype){
+		return;
+	}
+	if(shiptype==2)
+	grid[rowco][columnco]='D';
+	if(shiptype==3 && sORc==0)
+	grid[rowco][columnco]='S';
+	if(shiptype==3 && sORc==1)
+	grid[rowco][columnco]='U';
+	if(shiptype==4)
+	grid[rowco][columnco]='B';
+	if(shiptype==5)
+	grid[rowco][columnco]='C';
+	
+	printHorizontal(grid,shiptype,rowco,columnco+1,sORc,j+1);
+	
+}
+void printVertical(char (&grid)[10][10],int shiptype,int rowco,int columnco,int sORc,int j){ //correcttttttttttttttttt
+	
+	if(j==shiptype){
+		return;
+	}
+	if(shiptype==2)
+	grid[rowco][columnco]='D';
+	if(shiptype==3 && sORc==0)
+	grid[rowco][columnco]='S';
+	if(shiptype==3 && sORc==1)
+	grid[rowco][columnco]='U';
+	if(shiptype==4)
+	grid[rowco][columnco]='B';
+	if(shiptype==5)
+	grid[rowco][columnco]='C';
+	
+	printVertical(grid,shiptype,rowco+1,columnco,sORc,j+1);
+	
+}
+void enemyRecord(char (&grid)[10][10], int *rowAtta1,int *columnAtta1){ //correctttttttttttt
+	  if(grid[*rowAtta1][*columnAtta1]=='~'){
+	  	cout<<"\n=====ENEMY ATTACK MISSED=====\n";
+	  	grid[*rowAtta1][*columnAtta1]='*';
+	  }else if(grid[*rowAtta1][*columnAtta1]=='D' || grid[*rowAtta1][*columnAtta1]=='C'|| grid[*rowAtta1][*columnAtta1]=='U'|| grid[*rowAtta1][*columnAtta1]=='S'|| grid[*rowAtta1][*columnAtta1]=='B'){
+	  	cout<<"=====ENEMY STRIKE EFFECTIVE=====\n";
+	  	grid[*rowAtta1][*columnAtta1]='X';
+	  	enemyCounter+=1;
+	  }else if(grid[*rowAtta1][*columnAtta1]=='X' || grid[*rowAtta1][*columnAtta1]=='*'){
+	  	cout<<"Cant't hit the same place again.Attack counter is not UPDATED.\n";
+	  	cout<<"Your turn is lost and the board is not UPDATED! :\n";
+	  	
+	  }
+}
+void yourAttack(char (&grid1)[10][10], int *rowAtta2,int *columnAtta2){ //correcttttttttttttttttt
+	  cout<<"Did it HIT or mMISS ? 'H' for hit and 'M' for miss :\n";
+	  char yAtta;
+	  cin>>yAtta;
+	  while(yAtta != 'H' && yAtta !='M'){
+	  	cout<<"enter H for 'HIT' and M for 'MISS' no other letter please:\n";
+		cin>>yAtta;
+		}
+	  
+	  if(yAtta == 'M'){
+	  	grid1[*rowAtta2][*columnAtta2]='*';
+	  }else if(yAtta == 'H'){
+	  	grid1[*rowAtta2][*columnAtta2]='X';
+	  	winCounter+=1;
+	  }else if(grid1[*rowAtta2][*columnAtta2]=='X' || grid1[*rowAtta2][*columnAtta2]=='*'){
+	  	cout<<"Cant't hit the same place again.Attack counter is not UPDATED.\n";
+	  	cout<<"Your turn is lost and the board is not UPDATED! :\n";
+	  	
+	  }
+	
+}
+void gridframe1(char (&grid1)[10][10]){   //correcttttttttttt
 cout<<" ";
 for(int gridNum=0;gridNum<=9;gridNum++){
 		if(gridNum==1){
@@ -300,41 +589,9 @@ for(int gridNum=0;gridNum<=9;gridNum++){
 		cout<<endl;
 	}
 }
-void printHorizontal(char (&grid)[10][10],int shiptype,int rowco,int columnco,int sORc,int j){  //prints the ship horizontally recursively.
-	
-	if(j==shiptype){
-		return;
-	}
-	if(shiptype==2)
-	grid[rowco][columnco]='D';             //condition that denotes a specific letter to each ship.Is related to the shiptype loop working in the main function.
-	if(shiptype==3 && sORc==0)
-	grid[rowco][columnco]='S';
-	if(shiptype==3 && sORc==1)
-	grid[rowco][columnco]='U';
-	if(shiptype==4)
-	grid[rowco][columnco]='B';
-	if(shiptype==5)
-	grid[rowco][columnco]='C';
-	
-	printHorizontal(grid,shiptype,rowco,columnco+1,sORc,j+1);
-	
-}
-void printVertical(char (&grid)[10][10],int shiptype,int rowco,int columnco,int sORc,int j){ //prints the ship vertically recursively.
-	
-	if(j==shiptype){
-		return;
-	}
-	if(shiptype==2)
-	grid[rowco][columnco]='D';      //condition that denotes a specific letter to each ship.Is related to the shiptype loop working in the main function.
-	if(shiptype==3 && sORc==0)
-	grid[rowco][columnco]='S';
-	if(shiptype==3 && sORc==1)
-	grid[rowco][columnco]='U';
-	if(shiptype==4)
-	grid[rowco][columnco]='B';
-	if(shiptype==5)
-	grid[rowco][columnco]='C';
-	
-	printVertical(grid,shiptype,rowco+1,columnco,sORc,j+1);
-	
-}
+
+
+
+
+
+         
