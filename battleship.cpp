@@ -29,6 +29,8 @@ int main(){
 	
 	do{
 	
+	winCounter=0;
+	enemyCounter=0;
 	ofstream file1("Enemy_stat.txt", ios::out| ios::trunc);
     																//reset the file or trunc the file at the start of each new game
 		file1.close();
